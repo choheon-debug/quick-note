@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<title>3초 메모</title>
+<meta name="description" content="떠오른 생각을 3초 만에 한 줄로. 로그인 없이 내 휴대폰에만 저장">
+<meta name="theme-color" content="#EAEAEA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="3초 메모">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--bg:#EAEAEA;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--acc:#4f46e5;--acc-d:#4338ca;--soft:#eef2ff;--red:#ef4444;--amber:#f59e0b;--shadow:0 10px 15px -3px rgb(0 0 0 / .1),0 4px 6px -2px rgb(0 0 0 / .05)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.wrap{max-width:36rem;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 40px);display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;gap:8px;padding:4px 2px}
+header h1{margin:0;font-size:1.35rem;flex:1}
+.ib{width:42px;height:42px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgb(0 0 0 / .08);font-size:1.1rem}
+.card{background:var(--card);border-radius:1.4rem;box-shadow:var(--shadow);padding:14px}
+.cap textarea{width:100%;min-height:92px;border:0;outline:0;resize:none;font-size:1.15rem;line-height:1.5;background:transparent;padding:4px 2px}
+.cap .row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.cap .hint{flex:1;font-size:.78rem;color:var(--muted)}
+.save{border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:800;padding:12px 22px;font-size:1rem}
+.save:disabled{opacity:.4}
+.mic{border:0;border-radius:14px;background:var(--soft);color:var(--acc);font-weight:800;padding:12px 16px;font-size:1rem}
+.mic.on{background:#fee2e2;color:var(--red);animation:pulse 1.1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgb(239 68 68 / .18)}}
+.search{display:flex;gap:8px}
+.search input{flex:1;min-width:0;border:0;border-radius:14px;background:#fff;box-shadow:0 2px 6px rgb(0 0 0 / .06);padding:12px 14px;outline:0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;border-radius:999px;background:#fff;padding:7px 12px;font-size:.85rem;font-weight:700;color:var(--muted);box-shadow:0 1px 3px rgb(0 0 0 / .06)}
+.chip.on{background:var(--acc);color:#fff}
+.day{font-size:.82rem;font-weight:800;color:var(--muted);margin:10px 4px 2px}
+.list{display:flex;flex-direction:column}
+.it{display:flex;gap:10px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;text-align:left;width:100%}
+.it:last-child{border-bottom:0}
+.it .tm{flex:none;font-size:.78rem;color:var(--muted);width:42px;padding-top:3px}
+.it .tx{flex:1;min-width:0;font-size:1rem;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.it.done .tx{color:var(--muted);text-decoration:line-through}
+.it .pin{flex:none;color:var(--amber)}
+.tag{color:var(--acc);font-weight:700}
+mark{background:#fde68a;border-radius:3px}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;line-height:1.7}
+.sm{font-size:.82rem;color:var(--muted)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-weight:800;font-size:1rem;background:#eef0f3;margin-top:8px;text-align:center;text-decoration:none;color:var(--ink)}
+.btn.acc{background:var(--acc);color:#fff}.btn.red{background:#fff;color:#dc2626;box-shadow:inset 0 0 0 1px #fecaca}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g2 .btn{margin-top:0}
+.modal{position:fixed;inset:0;background:rgb(0 0 0 / .4);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{background:#fff;width:100%;max-width:36rem;border-radius:1.4rem 1.4rem 0 0;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 16px);max-height:88dvh;overflow:auto}
+.sheet h3{margin:0 0 10px;font-size:1.05rem;display:flex;justify-content:space-between;align-items:center}
+.sheet h3 button{border:0;background:#f3f4f6;border-radius:50%;width:34px;height:34px;font-size:1.1rem}
+.sheet textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:1.05rem;line-height:1.5;outline:0;resize:vertical}
+.guide ol{padding-left:1.3em;margin:6px 0 10px;line-height:1.75}
+.guide h4{margin:14px 0 4px}
+.guide code{background:var(--soft);border-radius:6px;padding:1px 6px;word-break:break-all}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);background:#1f2937;color:#fff;border-radius:999px;padding:11px 18px;font-size:.92rem;z-index:60;display:flex;gap:12px;align-items:center;max-width:92vw}
+.toast button{border:0;background:none;color:#a5b4fc;font-weight:800;padding:0}
+.foot{text-align:center;font-size:.78rem;color:var(--muted);line-height:1.6;margin-top:6px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header><h1>⚡ 3초 메모</h1><button class="ib" id="hGuide" aria-label="잠금화면에서 바로 쓰기 안내">🔒</button><button class="ib" id="hSet" aria-label="백업과 설정">⚙</button></header>
+
+  <section class="card cap">
+    <textarea id="t" placeholder="떠오른 생각을 한 줄로… 🎤로 말해도 돼요 (#태그 가능)" enterkeyhint="done" aria-label="메모 쓰기"></textarea>
+    <div class="row"><span class="hint" id="hint">⏎ 완료(엔터)를 누르면 바로 저장돼요</span><button class="mic" id="mic" aria-label="말로 쓰기" hidden>🎤 말하기</button><button class="save" id="save" disabled>저장</button></div>
+  </section>
+
+  <div class="search"><input id="q" type="search" placeholder="🔍 메모 찾기" aria-label="메모 찾기"></div>
+  <div class="chips" id="chips"></div>
+  <section class="card" id="listCard"><div class="list" id="list"></div></section>
+  <p class="foot">메모는 이 휴대폰(이 브라우저)에만 저장돼요. ⚙ → 백업을 가끔 해 주세요.</p>
+</main>
+<script>
+"use strict";
+/* ---------- 기본 ---------- */
+const KEY = "quicknote.v1", $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const WD = "일월화수목금토";
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+let S = { notes: [], lastBk: "" };
+try { const j = JSON.parse(localStorage.getItem(KEY) || "null"); if (j && Array.isArray(j.notes)) S = Object.assign(S, j); } catch {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch { toast("저장 공간이 꽉 찼어요. 백업 후 오래된 메모를 지워 주세요"); return false; } }
+function toast(t, undo) {
+  document.querySelector(".toast")?.remove();
+  const d = document.createElement("div"); d.className = "toast"; d.innerHTML = `<span>${esc(t)}</span>${undo ? `<button>되돌리기</button>` : ""}`;
+  if (undo) d.querySelector("button").onclick = () => { undo(); d.remove(); };
+  document.body.appendChild(d); setTimeout(() => d.remove(), undo ? 5000 : 2200);
+}
+function modal(title, html, mount) {
+  const w = document.createElement("div"); w.className = "modal";
+  w.innerHTML = `<div class="sheet" role="dialog" aria-label="${esc(title)}"><h3><span>${esc(title)}</span><button aria-label="닫기">×</button></h3>${html}</div>`;
+  const close = () => w.remove();
+  w.addEventListener("click", e => { if (e.target === w || e.target.closest("h3 button")) close(); });
+  document.body.appendChild(w); mount?.(w, close); return w;
+}
+const tagsOf = t => [...new Set((t.match(/#[^\s#.,!?)]+/g) || []).map(x => x.slice(1)))];
+
+/* ---------- 쓰기 ---------- */
+function addNote(text) {
+  text = String(text || "").trim(); if (!text) return false;
+  S.notes.unshift({ id: uid(), t: text, at: Date.now(), pin: false, done: false });
+  if (!save()) { S.notes.shift(); return false; }
+  return true;
+}
+const T = $("#t");
+const sync = () => { $("#save").disabled = !T.value.trim(); };
+T.addEventListener("input", sync);
+T.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); doSave(); } });
+$("#save").onclick = doSave;
+function doSave() {
+  if (!addNote(T.value)) return;
+  T.value = ""; sync(); draw(); toast("저장했어요 ✓");
+  T.focus();
+}
+
+/* ---------- 🎤 말로 쓰기: 말이 끝나면 저절로 저장 ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, recBase = "";
+if (SR) $("#mic").hidden = false;
+function micStop() { try { rec?.stop(); } catch {} }
+function micStart() {
+  if (!SR) return toast("이 브라우저는 말로 쓰기를 못 해요. 키보드의 🎤를 써 주세요");
+  if (rec) return micStop();
+  rec = new SR(); rec.lang = "ko-KR"; rec.interimResults = true; rec.continuous = false;
+  recBase = T.value.trim() ? T.value.trim() + " " : ""; let got = "";
+  $("#mic").classList.add("on"); $("#mic").textContent = "■ 듣는 중"; $("#hint").textContent = "말씀하세요. 말이 끝나면 저절로 저장돼요";
+  rec.onresult = e => { got = [...e.results].map(r => r[0].transcript).join(""); T.value = recBase + got; sync(); };
+  rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") toast("마이크를 허락해 주세요 (설정 → 이 앱/사파리 → 마이크)"); else if (e.error === "no-speech") toast("말소리가 안 들렸어요"); };
+  rec.onend = () => { rec = null; $("#mic").classList.remove("on"); $("#mic").textContent = "🎤 말하기"; $("#hint").textContent = "⏎ 완료(엔터)를 누르면 바로 저장돼요"; if (got.trim()) doSave(); };
+  try { rec.start(); } catch { rec = null; toast("말로 쓰기를 시작하지 못했어요"); }
+}
+$("#mic").onclick = micStart;
+
+/* ---------- 목록 ---------- */
+let tagSel = "", qv = "";
+$("#q").addEventListener("input", e => { qv = e.target.value.trim(); draw(); });
+function dayLabel(ts) {
+  const d = new Date(ts), t = new Date(), k = ymd(d);
+  if (k === ymd(t)) return "오늘"; const y = new Date(t); y.setDate(t.getDate() - 1); if (k === ymd(y)) return "어제";
+  return `${d.getFullYear() !== t.getFullYear() ? d.getFullYear() + "년 " : ""}${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;
+}
+function fmtText(t) {
+  let h = esc(t).replace(/#([^\s#.,!?)&]+)/g, '<span class="tag">#$1</span>');
+  if (qv) { const re = new RegExp("(" + qv.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?![^<]*>)", "gi"); h = h.replace(re, "<mark>$1</mark>"); }
+  return h;
+}
+function draw() {
+  const all = S.notes, tags = {};
+  all.forEach(n => tagsOf(n.t).forEach(g => tags[g] = (tags[g] || 0) + 1));
+  const tl = Object.entries(tags).sort((a, b) => b[1] - a[1]);
+  if (tagSel && !tags[tagSel]) tagSel = "";
+  $("#chips").innerHTML = tl.length ? [`<button class="chip ${!tagSel ? "on" : ""}" data-tg="">전체 ${all.length}</button>`, `<button class="chip ${tagSel === "★" ? "on" : ""}" data-tg="★">⭐ 고정</button>`, ...tl.map(([g, c]) => `<button class="chip ${tagSel === g ? "on" : ""}" data-tg="${esc(g)}">#${esc(g)} ${c}</button>`)].join("") : "";
+  $("#chips").querySelectorAll("[data-tg]").forEach(b => b.onclick = () => { tagSel = b.dataset.tg; draw(); });
+  const ql = qv.toLowerCase();
+  const L = all.filter(n => (!ql || n.t.toLowerCase().includes(ql)) && (!tagSel || (tagSel === "★" ? n.pin : tagsOf(n.t).includes(tagSel))));
+  if (!all.length) { $("#list").innerHTML = `<div class="empty">아직 메모가 없어요.<br>위 칸에 떠오른 생각을 한 줄 적어 보세요.<br><br>🔒를 누르면 <b>잠금화면에서 바로 쓰는 법</b>이 나와요.</div>`; return; }
+  if (!L.length) { $("#list").innerHTML = `<div class="empty">찾는 메모가 없어요.</div>`; return; }
+  const pins = L.filter(n => n.pin), rest = L.filter(n => !n.pin);
+  let h = "", last = "";
+  const row = n => { const d = new Date(n.at); return `<button class="it ${n.done ? "done" : ""}" data-id="${n.id}"><span class="tm">${pad(d.getHours())}:${pad(d.getMinutes())}</span><span class="tx">${fmtText(n.t)}</span>${n.pin ? `<span class="pin">⭐</span>` : ""}</button>`; };
+  if (pins.length) h += `<div class="day">⭐ 고정한 메모</div>` + pins.map(row).join("");
+  for (const n of rest) { const k = dayLabel(n.at); if (k !== last) { h += `<div class="day">${k}</div>`; last = k; } h += row(n); }
+  $("#list").innerHTML = h;
+  $("#list").querySelectorAll("[data-id]").forEach(b => b.onclick = () => openNote(b.dataset.id));
+}
+function openNote(id) {
+  const n = S.notes.find(x => x.id === id); if (!n) return;
+  const d = new Date(n.at);
+  modal(`${dayLabel(n.at)} ${pad(d.getHours())}:${pad(d.getMinutes())}`, `<textarea id="eT">${esc(n.t)}</textarea>
+    <button class="btn acc" id="eSave">고친 내용 저장</button>
+    <div class="g2 mt" style="margin-top:8px"><button class="btn" id="ePin">${n.pin ? "⭐ 고정 풀기" : "⭐ 맨 위 고정"}</button><button class="btn" id="eDone">${n.done ? "↩ 완료 취소" : "✓ 완료(줄 긋기)"}</button></div>
+    <div class="g2" style="margin-top:8px"><button class="btn" id="eCopy">📋 복사</button><button class="btn" id="eShare">📤 보내기</button></div>
+    <button class="btn red" id="eDel">🗑 지우기</button>`, (m, close) => {
+    const after = msg => { save(); draw(); close(); if (msg) toast(msg); };
+    m.querySelector("#eSave").onclick = () => { const v = m.querySelector("#eT").value.trim(); if (!v) return toast("내용이 비어 있어요"); n.t = v; after("고쳤어요"); };
+    m.querySelector("#ePin").onclick = () => { n.pin = !n.pin; after(n.pin ? "맨 위에 고정했어요" : "고정을 풀었어요"); };
+    m.querySelector("#eDone").onclick = () => { n.done = !n.done; after(); };
+    m.querySelector("#eCopy").onclick = async () => { try { await navigator.clipboard.writeText(n.t); toast("복사했어요"); } catch { toast("복사하지 못했어요"); } };
+    m.querySelector("#eShare").onclick = async () => { if (navigator.share) { try { await navigator.share({ text: n.t }); } catch {} } else { try { await navigator.clipboard.writeText(n.t); toast("복사했어요. 붙여 넣어 보내세요"); } catch {} } };
+    m.querySelector("#eDel").onclick = () => { const i = S.notes.indexOf(n); S.notes.splice(i, 1); save(); draw(); close();
+      toast("지웠어요", () => { S.notes.splice(i, 0, n); save(); draw(); }); };
+  });
+}
+
+/* ---------- 🔒 잠금화면에서 바로 쓰기 안내 ---------- */
+const APP = location.href.split("#")[0].split("?")[0];
+const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+function openGuide() {
+  const url = APP + "?add=";
+  modal("🔒 잠금화면에서 3초 만에 쓰기", `<div class="guide">
+  <h4>🍎 아이폰 (iOS 18 이상)</h4>
+  <p class="sm" style="margin:0">잠금화면 아래 손전등·카메라 버튼 자리에 '메모 버튼'을 놓아요. 누르고 <b>말하면</b> 바로 여기에 저장돼요.</p>
+  <b style="display:block;margin-top:10px">① 단축어 만들기</b>
+  <ol><li><b>단축어</b> 앱 → 오른쪽 위 <b>＋</b></li>
+  <li>'동작 추가'에서 <b>텍스트 받아쓰기</b>를 찾아 넣어요. 🎤 <b>말로 기록</b>돼요.<br><span class="sm">(글자로 치고 싶으면 대신 <b>입력 요청</b>을 넣어요)</span></li>
+  <li><b>URL 인코딩</b> 동작을 넣어요. (받아쓴 글이 저절로 들어가요)</li>
+  <li><b>URL</b> 동작을 넣고 아래 주소를 붙여 넣은 뒤, 맨 끝에 <b>URL 인코딩 결과</b>(변수)를 붙여요.<br><code id="gUrl">${esc(url)}</code> <button class="chip" id="gCopy" style="margin-top:6px">📋 주소 복사</button></li>
+  <li><b>URL 열기</b> 동작을 넣어요.</li>
+  <li>맨 위 이름을 <b>3초 메모</b>로 바꾸고 <b>완료</b>.</li></ol>
+  <b>② 잠금화면에 놓기</b>
+  <ol><li>잠금화면을 <b>길게</b> 눌러 → <b>사용자화</b> → <b>잠금 화면</b></li>
+  <li>아래쪽 손전등(또는 카메라) 버튼의 <b>－</b>를 눌러 빼고, 빈자리 <b>＋</b>를 눌러요.</li>
+  <li><b>단축어</b>를 골라 → 방금 만든 <b>3초 메모</b> 선택 → <b>완료</b></li></ol>
+  <p class="sm">⚠️ 아이폰은 '단축어'로 연 주소가 <b>사파리</b>에서 열려요. 그래서 메모도 사파리 쪽에 모여요. 메모를 볼 때도 <b>사파리</b>로 이 주소를 열어 주세요(사파리 즐겨찾기 추천). 홈 화면 아이콘으로 열면 다른 저장 공간이라 메모가 따로 보여요.${ios && standalone ? "<br><b>지금은 홈 화면 아이콘으로 열려 있어요.</b>" : ""}</p>
+  <h4>🤖 갤럭시</h4>
+  <ol><li>크롬으로 이 주소를 열고 ⋮ → <b>홈 화면에 추가(앱 설치)</b></li>
+  <li>설정 → <b>잠금화면</b> → <b>바로가기</b> → 왼쪽이나 오른쪽에 <b>3초 메모</b> 선택</li>
+  <li>잠금화면에서 아이콘을 밀면 바로 쓰는 화면이 열려요. <b>🎤 말하기</b>를 누르고 말하면 저절로 저장돼요.</li>
+  <li>홈 화면 아이콘을 <b>길게</b> 눌러 <b>새 메모</b>를 골라도 돼요.</li></ol>
+  <p class="sm">휴대폰마다 메뉴 이름이 조금 다를 수 있어요.</p></div>`, m => {
+    m.querySelector("#gCopy").onclick = async () => { try { await navigator.clipboard.writeText(url); toast("주소를 복사했어요"); } catch { toast("길게 눌러 복사해 주세요"); } };
+  });
+}
+$("#hGuide").onclick = openGuide;
+
+/* ---------- ⚙ 백업 ---------- */
+$("#hSet").onclick = () => modal("⚙ 백업", `<p class="sm" style="margin:0 0 6px;line-height:1.6">메모 ${S.notes.length}개 · 마지막 백업 ${S.lastBk ? dayLabel(+S.lastBk) : "없음"}<br>휴대폰을 바꾸거나 브라우저 기록을 지우면 메모가 사라질 수 있어요. 가끔 백업 파일을 카톡 '나와의 채팅'에 보내 두세요.</p>
+  <button class="btn acc" id="bOut">💾 백업 파일 만들기</button><button class="btn" id="bIn">📂 백업 불러오기</button>
+  <button class="btn" id="bTxt">📄 글로 모두 내보내기</button><button class="btn red" id="bClr">🗑 메모 모두 지우기</button>`, (m, close) => {
+  m.querySelector("#bOut").onclick = async () => {
+    const name = `3초메모-백업-${ymd(new Date())}.json`, blob = new Blob([JSON.stringify({ app: "quick-note", savedAt: new Date().toISOString(), notes: S.notes })], { type: "application/json" });
+    const file = new File([blob], name, { type: "application/json" });
+    try { if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: "3초 메모 백업" }); else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } S.lastBk = String(Date.now()); save(); toast("백업 파일을 만들었어요"); }
+    catch (e) { if (e.name !== "AbortError") toast("백업하지 못했어요"); }
+  };
+  m.querySelector("#bIn").onclick = () => { const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json";
+    i.onchange = async () => { try { const j = JSON.parse(await i.files[0].text()); if (j.app !== "quick-note" || !Array.isArray(j.notes)) throw 0;
+      const have = new Set(S.notes.map(n => n.id)); const add = j.notes.filter(n => n && n.id && typeof n.t === "string" && !have.has(n.id));
+      S.notes = [...S.notes, ...add].sort((a, b) => b.at - a.at); save(); draw(); close(); toast(`메모 ${add.length}개를 더했어요`); } catch { toast("3초 메모 백업 파일이 아니에요"); } };
+    i.click(); };
+  m.querySelector("#bTxt").onclick = async () => { const txt = S.notes.slice().reverse().map(n => { const d = new Date(n.at); return `${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}  ${n.t}`; }).join("\n");
+    if (navigator.share) { try { await navigator.share({ title: "3초 메모", text: txt }); } catch {} } else { try { await navigator.clipboard.writeText(txt); toast("모두 복사했어요"); } catch {} } };
+  m.querySelector("#bClr").onclick = () => { if (!S.notes.length || !confirm(`메모 ${S.notes.length}개를 모두 지울까요? 되돌릴 수 없어요.`)) return; S.notes = []; save(); draw(); close(); toast("모두 지웠어요"); };
+});
+
+/* ---------- 시작: ?add=글 이면 바로 저장 (아이폰 단축어), ?new 면 바로 쓰기 ---------- */
+(() => {
+  const p = new URLSearchParams(location.search);
+  if (p.has("add")) { const v = p.get("add"); if (v && v.trim() && addNote(v)) toast("저장했어요 ✓  " + v.trim().slice(0, 20)); else if (!v || !v.trim()) T.focus(); }
+  if (p.has("add") || p.has("new")) history.replaceState(null, "", APP);
+  draw(); sync();
+  if (p.has("new") || !S.notes.length || !p.has("add")) setTimeout(() => T.focus(), 60);
+})();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
