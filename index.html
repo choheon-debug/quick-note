@@ -63,6 +63,7 @@ mark{background:#fde68a;border-radius:3px}
 .guide ol{padding-left:1.3em;margin:6px 0 10px;line-height:1.75}
 .guide h4{margin:14px 0 4px}
 .guide code{background:var(--soft);border-radius:6px;padding:1px 6px;word-break:break-all}
+.ucopy{margin:8px 0 6px}.ucopy code{display:block;padding:10px 12px;font-size:.85rem;line-height:1.5;border-radius:10px}.ucopy .btn{margin-top:6px;padding:11px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);background:#1f2937;color:#fff;border-radius:999px;padding:11px 18px;font-size:.92rem;z-index:60;display:flex;gap:12px;align-items:center;max-width:92vw}
 .toast button{border:0;background:none;color:#a5b4fc;font-weight:800;padding:0}
 .foot{text-align:center;font-size:.78rem;color:var(--muted);line-height:1.6;margin-top:6px}
@@ -209,7 +210,9 @@ function openGuide() {
   <ol><li><b>단축어</b> 앱 → 오른쪽 위 <b>＋</b></li>
   <li>'동작 추가'에서 <b>텍스트 받아쓰기</b>를 찾아 넣어요. 🎤 <b>말로 기록</b>돼요.<br><span class="sm">(글자로 치고 싶으면 대신 <b>입력 요청</b>을 넣어요)</span></li>
   <li><b>URL 인코딩</b> 동작을 넣어요. (받아쓴 글이 저절로 들어가요)</li>
-  <li><b>URL</b> 동작을 넣고 아래 주소를 붙여 넣은 뒤, 맨 끝에 <b>URL 인코딩 결과</b>(변수)를 붙여요.<br><code id="gUrl">${esc(url)}</code> <button class="chip" id="gCopy" style="margin-top:6px">📋 주소 복사</button></li>
+  <li><b>URL</b> 동작을 넣어요. 아래 <b>📋 주소 복사</b>를 눌러 URL 칸에 붙여 넣어요.
+    <div class="ucopy"><code id="gUrl">${esc(url)}</code><button class="btn acc" id="gCopy">📋 주소 복사</button></div>
+    <span class="sm">붙여 넣은 주소 맨 끝(<b>add=</b> 뒤)을 한 번 누르면 키보드 위에 <b>URL 인코딩된 텍스트</b>가 보여요. 그걸 눌러 붙여요.</span></li>
   <li><b>URL 열기</b> 동작을 넣어요.</li>
   <li>맨 위 이름을 <b>3초 메모</b>로 바꾸고 <b>완료</b>.</li></ol>
   <b>② 잠금화면에 놓기</b>
